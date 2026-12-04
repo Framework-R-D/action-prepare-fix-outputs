@@ -93,6 +93,8 @@ def checkout_path(value: str, workspace: str) -> str:
     """Keep every existing checkout ancestor inside the workspace."""
     if (
         not value
+        or value != value.strip()
+        or "\ufeff" in value
         or Path(value).is_absolute()
         or re.search(r"[\x00-\x1f\x7f\\]", value)
         or any(part in {"", ".", ".."} for part in value.split("/"))

@@ -106,6 +106,9 @@ class ResolveTargetTests(unittest.TestCase):
             {"INPUT_REF": SHA},
             {"INPUT_REPO": "Owner/../target"},
             {"INPUT_CHECKOUT_PATH": "../outside"},
+            {"INPUT_CHECKOUT_PATH": " leading"},
+            {"INPUT_CHECKOUT_PATH": "trailing "},
+            {"INPUT_CHECKOUT_PATH": "\ufeffcheckout"},
             {"INPUT_CHECKOUT_PATH": "/tmp/outside"},
         ]:
             with self.subTest(overrides=overrides), self.assertRaises(ValueError):
