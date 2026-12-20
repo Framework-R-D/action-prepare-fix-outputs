@@ -142,6 +142,18 @@ class ResolveTargetTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             resolve_target(inputs, self.payload, self.lookup)
 
+    def test_event_ref_namespace_is_removed_once(self) -> None:
+        """Reject nested namespaces instead of shortening a branch destination."""
+        outputs = resolve_target(self.inputs, self.payload, self.lookup)
+        self.assertEqual(outputs["ref"], "main")
+        self.assertEqual(outputs["sha"], SHA)
+        self.lookup.assert_not_called()
+
+        inputs = self.inputs | {"GITHUB_REF": "refs/heads/refs/heads/main"}
+        with self.assertRaisesRegex(ValueError, "unambiguous branch"):
+            resolve_target(inputs, self.payload, self.lookup)
+        self.lookup.assert_not_called()
+
     def test_invalid_outputs_are_not_partially_appended(self) -> None:
         """Preserve earlier runner outputs when any new value is invalid."""
         output = self.root / "outputs"

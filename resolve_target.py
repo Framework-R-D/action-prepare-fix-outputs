@@ -147,19 +147,16 @@ def resolve_target(
                 raise ValueError("Source SHA differs from PR event snapshot")
             sha = sha or head["sha"]
     elif event == "workflow_dispatch":
-        ref = (
-            ref
-            or payload.get("inputs", {}).get("ref")
-            or inputs["GITHUB_REF"].removeprefix("refs/heads/")
-        )
+        ref = ref or payload.get("inputs", {}).get("ref")
+        if not ref:
+            ref = inputs["GITHUB_REF"].removeprefix("refs/heads/")
     else:
-        ref = ref or inputs["GITHUB_REF"].removeprefix("refs/heads/")
+        if not ref:
+            ref = inputs["GITHUB_REF"].removeprefix("refs/heads/")
         if not inputs.get("INPUT_REPO") and not inputs.get("INPUT_REF"):
             if sha and sha != inputs["GITHUB_SHA"]:
                 raise ValueError("Source SHA differs from event snapshot")
             sha = sha or inputs["GITHUB_SHA"]
-    if event != "issue_comment" and (event != "pull_request" or inputs.get("INPUT_REF")):
-        ref = ref.removeprefix("refs/heads/")
     validate_repository(repository)
     validate_branch(ref)
     if sha:
